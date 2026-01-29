@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Appointments - Salon & Spa{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboards.css' %}">
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'home' %}" class="sidebar-logo">Serenity Spa</a>
+            <p class="sidebar-subtitle">Customer Portal</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'customer_dashboard' %}" class="sidebar-nav-item">
+                <span class="sidebar-nav-icon">📊</span>
+                Dashboard
+            </a>
+            <a href="{% url 'book_appointment' %}" class="sidebar-nav-item">
+                <span class="sidebar-nav-icon">📅</span>
+                Book Appointment
+            </a>
+            <a href="{% url 'my_appointments' %}" class="sidebar-nav-item active">
+                <span class="sidebar-nav-icon">📋</span>
+                My Appointments
+            </a>
+            <a href="{% url 'profile' %}" class="sidebar-nav-item">
+                <span class="sidebar-nav-icon">👤</span>
+                Profile
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar">
+                    {{ user.first_name.0|default:user.username.0|upper }}
+                </div>
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name">{{ user.get_full_name|default:user.username }}</span>
+                    <span class="sidebar-user-role">{{ user.get_role_display }}</span>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="btn btn-ghost" style="width: 100%; margin-top: var(--space-sm);">
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+        <header class="dashboard-header">
+            <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                <span>☰</span>
+            </button>
+            <h1 class="dashboard-header-title">My Appointments</h1>
+            <div class="dashboard-header-actions">
+                <a href="{% url 'book_appointment' %}" class="btn btn-primary">New Appointment</a>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <!-- Filter Buttons -->
+            <div class="mb-lg" style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+                <a href="{% url 'my_appointments' %}"
+                    class="btn {% if not status_filter %}btn-primary{% else %}btn-outline{% endif %}">
+                    All
+                </a>
+                <a href="?status=pending"
+                    class="btn {% if status_filter == 'pending' %}btn-primary{% else %}btn-outline{% endif %}">
+                    Pending
+                </a>
+                <a href="?status=confirmed"
+                    class="btn {% if status_filter == 'confirmed' %}btn-primary{% else %}btn-outline{% endif %}">
+                    Confirmed
+                </a>
+                <a href="?status=completed"
+                    class="btn {% if status_filter == 'completed' %}btn-primary{% else %}btn-outline{% endif %}">
+                    Completed
+                </a>
+                <a href="?status=cancelled"
+                    class="btn {% if status_filter == 'cancelled' %}btn-primary{% else %}btn-outline{% endif %}">
+                    Cancelled
+                </a>
+            </div>
+
+            <!-- Appointments Table -->
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Staff</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Duration</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if appointments %}
+                        {% for appointment in appointments %}
+                        <tr>
+                            <td style="font-weight: var(--font-weight-semibold); color: var(--color-text);">
+                                {{ appointment.service.name }}
+                            </td>
+                            <td>{{ appointment.staff.user.get_full_name }}</td>
+                            <td>{{ appointment.date|date:"M d, Y" }}</td>
+                            <td>{{ appointment.time|time:"g:i A" }}</td>
+                            <td>{{ appointment.service.duration }} min</td>
+                            <td style="font-weight: var(--font-weight-semibold); color: var(--color-primary);">
+                                ₦{{ appointment.service.price }}
+                            </td>
+                            <td>
+                                {% if appointment.status == 'confirmed' %}
+                                <span class="badge badge-success">{{ appointment.get_status_display }}</span>
+                                {% elif appointment.status == 'pending' %}
+                                <span class="badge badge-warning">{{ appointment.get_status_display }}</span>
+                                {% elif appointment.status == 'completed' %}
+                                <span class="badge badge-info">{{ appointment.get_status_display }}</span>
+                                {% else %}
+                                <span class="badge badge-error">{{ appointment.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if appointment.status == 'pending' or appointment.status == 'confirmed' %}
+                                <button type="button" class="btn btn-sm btn-outline cancel-btn"
+                                    data-id="{{ appointment.id }}" onclick="cancelAppointment(this.dataset.id)"
+                                    style="color: var(--color-error); border-color: var(--color-error); padding: 5px 10px; font-size: 0.8rem;">
+                                    Cancel
+                                </button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: var(--space-2xl);">
+                                <div class="empty-state">
+                                    <div class="empty-state-icon">📅</div>
+                                    <h4 class="empty-state-title">No Appointments Found</h4>
+                                    <p class="empty-state-text">
+                                        {% if status_filter %}
+                                        No {{ status_filter }} appointments to display.
+                                        {% else %}
+                                        You haven't booked any appointments yet.
+                                        {% endif %}
+                                    </p>
+                                    <a href="{% url 'book_appointment' %}" class="btn btn-primary">Book Appointment</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+    // Get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    // Mobile menu
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const sidebar = document.querySelector('.sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    if (mobileMenuToggle) {
+        mobileMenuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('mobile-open');
+            sidebarOverlay.classList.toggle('show');
+        });
+
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.remove('mobile-open');
+            sidebarOverlay.classList.remove('show');
+        });
+    }
+
+    // Cancel Appointment Function
+    async function cancelAppointment(appointmentId) {
+        if (!confirm('Are you sure you want to cancel this appointment?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/bookings/appointments/${appointmentId}/cancel/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Show success message and reload page
+                alert('Appointment cancelled successfully.');
+                window.location.reload();
+            } else {
+                alert('Error canceling appointment: ' + (data.error || 'Unknown error'));
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred while canceling the appointment.');
+        }
+    }
+</script>
+{% endblock %}

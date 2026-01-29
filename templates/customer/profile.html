@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - Salon & Spa{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboards.css' %}">
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'home' %}" class="sidebar-logo">Serenity Spa</a>
+            <p class="sidebar-subtitle">Customer Portal</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'customer_dashboard' %}" class="sidebar-nav-item">
+                <span class="sidebar-nav-icon">📊</span>
+                Dashboard
+            </a>
+            <a href="{% url 'book_appointment' %}" class="sidebar-nav-item">
+                <span class="sidebar-nav-icon">📅</span>
+                Book Appointment
+            </a>
+            <a href="{% url 'my_appointments' %}" class="sidebar-nav-item">
+                <span class="sidebar-nav-icon">📋</span>
+                My Appointments
+            </a>
+            <a href="{% url 'profile' %}" class="sidebar-nav-item active">
+                <span class="sidebar-nav-icon">👤</span>
+                Profile
+            </a>
+            <a href="{% url 'change_password' %}" class="sidebar-nav-item">
+                <span class="sidebar-nav-icon">🔒</span>
+                Change Password
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar">
+                    {{ user.first_name.0|default:user.username.0|upper }}
+                </div>
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name">{{ user.get_full_name|default:user.username }}</span>
+                    <span class="sidebar-user-role">{{ user.get_role_display }}</span>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="btn btn-ghost" style="width: 100%; margin-top: var(--space-sm);">
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+        <header class="dashboard-header">
+            <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                <span>☰</span>
+            </button>
+            <h1 class="dashboard-header-title">My Profile</h1>
+        </header>
+
+        <div class="dashboard-content">
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 style="margin: 0;">Personal Information</h2>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{% url 'profile' %}">
+                        {% csrf_token %}
+
+                        <div
+                            style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-md);">
+                            <div class="form-group">
+                                <label for="first_name" class="form-label">First Name</label>
+                                <input type="text" id="first_name" name="first_name" class="form-input"
+                                    value="{{ user.first_name }}">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="last_name" class="form-label">Last Name</label>
+                                <input type="text" id="last_name" name="last_name" class="form-input"
+                                    value="{{ user.last_name }}">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" id="username" class="form-input" value="{{ user.username }}" disabled>
+                            <small style="color: var(--color-text-muted);">Username cannot be changed</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" id="email" name="email" class="form-input" value="{{ user.email }}"
+                                required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone" class="form-label">Phone</label>
+                            <input type="tel" id="phone" name="phone" class="form-input" value="{{ user.phone }}">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-lg">
+                <div class="card-header">
+                    <h2 style="margin: 0;">Account Details</h2>
+                </div>
+                <div class="card-body">
+                    <p><strong>Role:</strong> {{ user.get_role_display }}</p>
+                    <p><strong>Member Since:</strong> {{ user.date_joined|date:"F d, Y" }}</p>
+                </div>
+            </div>
+
+            <div class="card mt-lg">
+                <div class="card-header">
+                    <h2 style="margin: 0;">Security</h2>
+                </div>
+                <div class="card-body">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h3 style="margin-top: 0; font-size: var(--font-size-lg);">Password</h3>
+                            <p style="color: var(--color-text-muted);">Ensure your account is secure by using a strong
+                                password.</p>
+                        </div>
+                        <a href="{% url 'change_password' %}" class="btn btn-outline"
+                            style="border-color: var(--color-border);">Change Password</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+    // Mobile menu
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const sidebar = document.querySelector('.sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    if (mobileMenuToggle) {
+        mobileMenuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('mobile-open');
+            sidebarOverlay.classList.toggle('show');
+        });
+
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.remove('mobile-open');
+            sidebarOverlay.classList.remove('show');
+        });
+    }
+</script>
+{% endblock %}

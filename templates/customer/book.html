@@ -1,0 +1,366 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Book Appointment - Salon & Spa{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboards.css' %}">
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'home' %}" class="sidebar-logo">Serenity Spa</a>
+            <p class="sidebar-subtitle">Customer Portal</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'customer_dashboard' %}" class="sidebar-nav-item">
+                <span class="sidebar-nav-icon">📊</span>
+                Dashboard
+            </a>
+            <a href="{% url 'book_appointment' %}" class="sidebar-nav-item active">
+                <span class="sidebar-nav-icon">📅</span>
+                Book Appointment
+            </a>
+            <a href="{% url 'my_appointments' %}" class="sidebar-nav-item">
+                <span class="sidebar-nav-icon">📋</span>
+                My Appointments
+            </a>
+            <a href="{% url 'profile' %}" class="sidebar-nav-item">
+                <span class="sidebar-nav-icon">👤</span>
+                Profile
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar">
+                    {{ user.first_name.0|default:user.username.0|upper }}
+                </div>
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name">{{ user.get_full_name|default:user.username }}</span>
+                    <span class="sidebar-user-role">{{ user.get_role_display }}</span>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="btn btn-ghost" style="width: 100%; margin-top: var(--space-sm);">
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+        <header class="dashboard-header">
+            <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                <span>☰</span>
+            </button>
+            <h1 class="dashboard-header-title">Book Appointment</h1>
+        </header>
+
+        <div class="dashboard-content">
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 style="margin: 0;">Schedule Your Appointment</h2>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="bookingForm">
+                        {% csrf_token %}
+
+                        <!-- Step 1: Select Service -->
+                        <div class="form-group">
+                            <label for="service" class="form-label">Select Service *</label>
+                            <select id="service" name="service" class="form-select" required>
+                                <option value="">Choose a service...</option>
+                                {% for service in services %}
+                                <option value="{{ service.id }}" data-duration="{{ service.duration }}"
+                                    data-price="{{ service.price }}">
+                                    {{ service.name }} ({{ service.duration }} min - ₦{{ service.price }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <small style="color: var(--color-text-muted); display: block; margin-top: var(--space-xs);">
+                                <span id="serviceDetails"></span>
+                            </small>
+                        </div>
+
+                        <!-- Step 2: Select Staff -->
+                        <div class="form-group">
+                            <label for="staff" class="form-label">Select Staff Member *</label>
+                            <select id="staff" name="staff" class="form-select" required>
+                                <option value="">Choose a staff member...</option>
+                                {% for staff in staff_members %}
+                                <option value="{{ staff.id }}">
+                                    {{ staff.user.get_full_name }} - {{ staff.specialty }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Step 3: Select Date -->
+                        <div class="form-group">
+                            <label for="date" class="form-label">Select Date *</label>
+                            <input type="date" id="date" name="date" class="form-input" required min="{{ today }}">
+                        </div>
+
+                        <!-- Step 4: Select Time -->
+                        <div class="form-group">
+                            <label for="time" class="form-label">Select Time *</label>
+                            <select id="time" name="time" class="form-select" required>
+                                <option value="">Choose a time...</option>
+                                <option value="09:00">9:00 AM</option>
+                                <option value="09:30">9:30 AM</option>
+                                <option value="10:00">10:00 AM</option>
+                                <option value="10:30">10:30 AM</option>
+                                <option value="11:00">11:00 AM</option>
+                                <option value="11:30">11:30 AM</option>
+                                <option value="12:00">12:00 PM</option>
+                                <option value="12:30">12:30 PM</option>
+                                <option value="13:00">1:00 PM</option>
+                                <option value="13:30">1:30 PM</option>
+                                <option value="14:00">2:00 PM</option>
+                                <option value="14:30">2:30 PM</option>
+                                <option value="15:00">3:00 PM</option>
+                                <option value="15:30">3:30 PM</option>
+                                <option value="16:00">4:00 PM</option>
+                                <option value="16:30">4:30 PM</option>
+                                <option value="17:00">5:00 PM</option>
+                                <option value="17:30">5:30 PM</option>
+                            </select>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="form-group">
+                            <label for="notes" class="form-label">Additional Notes (Optional)</label>
+                            <textarea id="notes" name="notes" class="form-textarea"
+                                placeholder="Any special requests or preferences..."></textarea>
+                        </div>
+
+                        <!-- Booking Summary -->
+                        <div id="bookingSummary"
+                            style="display: none; background-color: var(--color-background); padding: var(--space-lg); border-radius: var(--radius-md); margin-bottom: var(--space-lg);">
+                            <h3 style="font-size: var(--font-size-lg); margin-bottom: var(--space-md);">Booking Summary
+                            </h3>
+                            <div style="display: grid; gap: var(--space-sm);">
+                                <p><strong>Service:</strong> <span id="summaryService">-</span></p>
+                                <p><strong>Staff:</strong> <span id="summaryStaff">-</span></p>
+                                <p><strong>Date:</strong> <span id="summaryDate">-</span></p>
+                                <p><strong>Time:</strong> <span id="summaryTime">-</span></p>
+                                <p><strong>Duration:</strong> <span id="summaryDuration">-</span></p>
+                                <p style="font-size: var(--font-size-xl); color: var(--color-primary);">
+                                    <strong>Price:</strong> ₦<span id="summaryPrice">-</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                            Confirm Booking
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+    // Get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    // Mobile menu
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const sidebar = document.querySelector('.sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    if (mobileMenuToggle) {
+        mobileMenuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('mobile-open');
+            sidebarOverlay.classList.toggle('show');
+        });
+
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.remove('mobile-open');
+            sidebarOverlay.classList.remove('show');
+        });
+    }
+
+    // Form elements
+    const serviceSelect = document.getElementById('service');
+    const staffSelect = document.getElementById('staff');
+    const dateInput = document.getElementById('date');
+    const timeSelect = document.getElementById('time');
+    const summaryDiv = document.getElementById('bookingSummary');
+
+    // Dynamic time slot loading
+    async function loadAvailableSlots() {
+        const staffId = staffSelect.value;
+        const date = dateInput.value;
+        const serviceId = serviceSelect.value;
+
+        if (!staffId || !date || !serviceId) {
+            return;
+        }
+
+        // Show loading state
+        timeSelect.disabled = true;
+        timeSelect.innerHTML = '<option value="">Loading available times...</option>';
+
+        try {
+            const response = await fetch(
+                `/bookings/available-slots/?staff_id=${staffId}&date=${date}&service_id=${serviceId}`,
+                {
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (data.success && data.available_slots.length > 0) {
+                timeSelect.innerHTML = '<option value="">Choose a time...</option>';
+
+                // Format time slots
+                data.available_slots.forEach(slot => {
+                    const [hours, minutes] = slot.split(':');
+                    const hour = parseInt(hours);
+                    const ampm = hour >= 12 ? 'PM' : 'AM';
+                    const displayHour = hour > 12 ? hour - 12 : (hour === 0 ? 12 : hour);
+                    const displayTime = `${displayHour}:${minutes} ${ampm}`;
+
+                    const option = document.createElement('option');
+                    option.value = slot;
+                    option.textContent = displayTime;
+                    timeSelect.appendChild(option);
+                });
+
+                timeSelect.disabled = false;
+            } else {
+                timeSelect.innerHTML = '<option value="">No available times for this date</option>';
+                showToast('No available time slots for the selected date. Please try another date.', 'warning');
+            }
+        } catch (error) {
+            console.error('Error loading time slots:', error);
+            timeSelect.innerHTML = '<option value="">Error loading times</option>';
+            showToast('Failed to load available times. Please try again.', 'error');
+        }
+    }
+
+    // Update summary when form fields change
+    function updateSummary() {
+        const service = serviceSelect.options[serviceSelect.selectedIndex];
+        const staff = staffSelect.options[staffSelect.selectedIndex];
+        const date = dateInput.value;
+        const time = timeSelect.options[timeSelect.selectedIndex];
+
+        if (serviceSelect.value && staffSelect.value && date && timeSelect.value) {
+            document.getElementById('summaryService').textContent = service.text.split('(')[0].trim();
+            document.getElementById('summaryStaff').textContent = staff.text;
+            document.getElementById('summaryDate').textContent = new Date(date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('summaryTime').textContent = time.text;
+            document.getElementById('summaryDuration').textContent = service.dataset.duration + ' minutes';
+            document.getElementById('summaryPrice').textContent = service.dataset.price;
+            summaryDiv.style.display = 'block';
+        } else {
+            summaryDiv.style.display = 'none';
+        }
+    }
+
+    // Service details display
+    serviceSelect.addEventListener('change', function () {
+        const option = this.options[this.selectedIndex];
+        const details = document.getElementById('serviceDetails');
+        if (this.value) {
+            details.textContent = `Duration: ${option.dataset.duration} minutes | Price: ₦${option.dataset.price}`;
+        } else {
+            details.textContent = '';
+        }
+
+        // Reload time slots when service changes
+        loadAvailableSlots();
+        updateSummary();
+    });
+
+    staffSelect.addEventListener('change', () => {
+        loadAvailableSlots();
+        updateSummary();
+    });
+
+    dateInput.addEventListener('change', () => {
+        loadAvailableSlots();
+        updateSummary();
+    });
+
+    timeSelect.addEventListener('change', updateSummary);
+
+    // Toast notification function
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.textContent = message;
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: var(--space-md) var(--space-lg);
+            background: ${type === 'success' ? 'var(--color-success)' : type === 'warning' ? '#B8945F' : type === 'error' ? 'var(--color-error)' : 'var(--color-primary)'};
+            color: white;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+        `;
+
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // Add animation styles
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(400px); opacity: 0; }
+        }
+    `;
+    document.head.appendChild(style);
+
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.setAttribute('min', today);
+</script>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About - Salon & Spa{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}?v=2">
+{% endblock %}
+
+{% block body %}
+<nav class="navbar">
+    <div class="navbar-container">
+        <a href="{% url 'home' %}" class="navbar-brand">Serenity Spa</a>
+
+        <ul class="navbar-nav">
+            <li><a href="{% url 'home' %}" class="navbar-nav-link">Home</a></li>
+            <li><a href="{% url 'services' %}" class="navbar-nav-link">Services</a></li>
+            <li><a href="{% url 'about' %}" class="navbar-nav-link active">About</a></li>
+            <li><a href="{% url 'contact' %}" class="navbar-nav-link">Contact</a></li>
+        </ul>
+
+        <div class="navbar-actions">
+            {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="btn btn-primary">Dashboard</a>
+            {% else %}
+            <a href="{% url 'login' %}" class="btn btn-ghost">Login</a>
+            <a href="{% url 'register' %}" class="btn btn-primary">Book Now</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<section class="section">
+    <div style="max-width: 800px; margin: 0 auto; text-align: center;">
+        <h1 style="font-family: var(--font-serif); font-size: var(--font-size-5xl); margin-bottom: var(--space-md);">
+            About Serenity Spa</h1>
+        <p
+            style="font-size: var(--font-size-lg); color: var(--color-text-muted); line-height: var(--line-height-relaxed); margin-bottom: var(--space-xl);">
+            At Serenity Spa, we believe in the transformative power of relaxation and self-care.
+            For over 10 years, we've been providing our community with exceptional spa and salon services in a peaceful,
+            luxurious environment.
+        </p>
+
+        <p
+            style="font-size: var(--font-size-lg); color: var(--color-text-muted); line-height: var(--line-height-relaxed); margin-bottom: var(--space-xl);">
+            Our team of certified professionals is dedicated to delivering personalized treatments that rejuvenate your
+            body, mind, and spirit.
+            We use only the highest quality organic products and latest wellness techniques to ensure you receive the
+            best care possible.
+        </p>
+
+        <p
+            style="font-size: var(--font-size-lg); color: var(--color-text-muted); line-height: var(--line-height-relaxed);">
+            Whether you're looking for a relaxing massage, revitalizing facial, or professional hair styling,
+            Serenity Spa is your destination for comprehensive wellness and beauty solutions.
+        </p>
+    </div>
+</section>
+
+<section class="section" style="background-color: var(--color-surface);">
+    <div class="section-header">
+        <h2 class="section-title">Our Values</h2>
+    </div>
+
+    <div class="features-grid">
+        <div class="feature">
+            <div class="feature-icon">🌿</div>
+            <h3 class="feature-title">Natural & Organic</h3>
+            <p class="feature-description">We prioritize natural, organic products that are gentle on your skin and good
+                for the environment.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">💎</div>
+            <h3 class="feature-title">Quality First</h3>
+            <p class="feature-description">We never compromise on quality, from our products to our service delivery.
+            </p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">❤️</div>
+            <h3 class="feature-title">Customer Care</h3>
+            <p class="feature-description">Your satisfaction and well-being are at the heart of everything we do.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

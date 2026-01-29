@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register - Salon & Spa{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">Serenity Spa</div>
+            <h2 class="auth-title">Create Account</h2>
+            <p class="auth-subtitle">Join us and book your first appointment</p>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}error{% else %}{{ message.tags }}{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'register' %}" id="registerForm">
+            {% csrf_token %}
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                <div class="form-group">
+                    <label for="first_name" class="form-label">First Name</label>
+                    <input type="text" id="first_name" name="first_name" class="form-input" autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label for="last_name" class="form-label">Last Name</label>
+                    <input type="text" id="last_name" name="last_name" class="form-input">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="username" class="form-label">Username *</label>
+                <input type="text" id="username" name="username" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email" class="form-label">Email *</label>
+                <input type="email" id="email" name="email" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone" class="form-label">Phone Number</label>
+                <input type="tel" id="phone" name="phone" class="form-input" placeholder="0803 123 4567">
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Password *</label>
+                <input type="password" id="password" name="password" class="form-input" required minlength="6">
+            </div>
+
+            <div class="form-group">
+                <label for="password2" class="form-label">Confirm Password *</label>
+                <input type="password" id="password2" name="password2" class="form-input" required minlength="6">
+                <div class="form-error" id="passwordError" style="display: none;">Passwords do not match</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: var(--space-md);">
+                Create Account
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p style="color: var(--color-text-muted);">
+                Already have an account?
+                <a href="{% url 'login' %}"
+                    style="color: var(--color-primary); font-weight: var(--font-weight-semibold);">
+                    Login here
+                </a>
+            </p>
+            <p style="margin-top: var(--space-sm);">
+                <a href="{% url 'home' %}" style="color: var(--color-text-muted);">
+                    ← Back to Home
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Client-side password validation
+    document.getElementById('registerForm').addEventListener('submit', function (e) {
+        const password = document.getElementById('password').value;
+        const password2 = document.getElementById('password2').value;
+        const errorDiv = document.getElementById('passwordError');
+
+        if (password !== password2) {
+            e.preventDefault();
+            errorDiv.style.display = 'block';
+            document.getElementById('password2').style.borderColor = 'var(--color-error)';
+        }
+    });
+
+    document.getElementById('password2').addEventListener('input', function () {
+        const password = document.getElementById('password').value;
+        const password2 = this.value;
+        const errorDiv = document.getElementById('passwordError');
+
+        if (password === password2) {
+            errorDiv.style.display = 'none';
+            this.style.borderColor = '';
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Salon & Spa{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}?v=2">
+{% endblock %}
+
+{% block body %}
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="navbar-container">
+        <a href="{% url 'home' %}" class="navbar-brand">Serenity Spa</a>
+
+        <button class="nav-toggle" id="navToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <ul class="navbar-nav" id="navMenu">
+            <li><a href="{% url 'home' %}" class="navbar-nav-link active">Home</a></li>
+            <li><a href="{% url 'services' %}" class="navbar-nav-link">Services</a></li>
+            <li><a href="{% url 'about' %}" class="navbar-nav-link">About</a></li>
+            <li><a href="{% url 'contact' %}" class="navbar-nav-link">Contact</a></li>
+        </ul>
+
+        <div class="navbar-actions">
+            {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="btn btn-primary">Dashboard</a>
+            {% else %}
+            <a href="{% url 'login' %}" class="btn btn-ghost">Login</a>
+            <a href="{% url 'register' %}" class="btn btn-primary">Book Now</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <p class="hero-subtitle">Welcome to Serenity</p>
+        <h1 class="hero-title">Your Journey to Relaxation Begins Here</h1>
+        <p class="hero-description">
+            Experience luxury spa treatments and professional salon services in a tranquil environment.
+            Book your appointment today and discover the art of wellness.
+        </p>
+        <div class="hero-actions">
+            {% if user.is_authenticated %}
+            <a href="{% url 'book_appointment' %}" class="btn btn-primary btn-lg">Book Appointment</a>
+            <a href="{% url 'services' %}" class="btn btn-outline btn-lg">View Services</a>
+            {% else %}
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Get Started</a>
+            <a href="{% url 'services' %}" class="btn btn-outline btn-lg">View Services</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Services Preview Section -->
+<section class="section">
+    <div class="section-header">
+        <p class="section-subtitle">Our Services</p>
+        <h2 class="section-title">Premium Spa & Salon Treatments</h2>
+        <p class="section-description">
+            Indulge in our carefully curated selection of services designed to rejuvenate your body, mind, and spirit.
+        </p>
+    </div>
+
+    <div class="services-grid">
+        <div class="service-card">
+            <div class="service-card-image">
+                <img src="{% static 'images/massage.png' %}" alt="Signature Massage Therapy">
+            </div>
+            <div class="service-card-content">
+                <h3 class="service-card-title">Signature Massage</h3>
+                <p class="service-card-description">
+                    Relax and unwind with our signature full-body massage therapy designed to release tension and
+                    promote wellness.
+                </p>
+                <div class="service-card-meta">
+                    <span class="service-card-duration">⏱ 60 min</span>
+                    <span class="service-card-price">₦89,000</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="service-card">
+            <div class="service-card-image">
+                <img src="{% static 'images/facial.png' %}" alt="Luxury Facial Treatment">
+            </div>
+            <div class="service-card-content">
+                <h3 class="service-card-title">Facial Treatment</h3>
+                <p class="service-card-description">
+                    Revitalize your skin with our luxury facial treatments using premium organic products.
+                </p>
+                <div class="service-card-meta">
+                    <span class="service-card-duration">⏱ 75 min</span>
+                    <span class="service-card-price">₦120,000</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="service-card">
+            <div class="service-card-image">
+                <img src="{% static 'images/hair.png' %}" alt="Professional Hair Styling">
+            </div>
+            <div class="service-card-content">
+                <h3 class="service-card-title">Hair Styling</h3>
+                <p class="service-card-description">
+                    Transform your look with professional haircut and styling by our expert stylists.
+                </p>
+                <div class="service-card-meta">
+                    <span class="service-card-duration">⏱ 45 min</span>
+                    <span class="service-card-price">₦65,000</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: var(--space-xl);">
+        <a href="{% url 'services' %}" class="btn btn-primary btn-lg">View All Services</a>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="section" style="background-color: var(--color-surface);">
+    <div class="section-header">
+        <p class="section-subtitle">Why Choose Us</p>
+        <h2 class="section-title">Experience Excellence</h2>
+    </div>
+
+    <div class="features-grid">
+        <div class="feature">
+            <div class="feature-icon">👥</div>
+            <h3 class="feature-title">Expert Staff</h3>
+            <p class="feature-description">
+                Our certified professionals have years of experience in delivering exceptional spa and salon services.
+            </p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">✨</div>
+            <h3 class="feature-title">Premium Products</h3>
+            <p class="feature-description">
+                We use only high-quality, organic products to ensure the best results for your skin and hair.
+            </p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">📅</div>
+            <h3 class="feature-title">Easy Booking</h3>
+            <p class="feature-description">
+                Book your appointments online 24/7 with our convenient booking system. No hassle, just relaxation.
+            </p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">🏆</div>
+            <h3 class="feature-title">Award Winning</h3>
+            <p class="feature-description">
+                Recognized as the top spa in the region for three consecutive years running.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="section"
+    style="background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-primary) 100%); text-align: center;">
+    <div style="max-width: 700px; margin: 0 auto;">
+        <h2 class="section-title" style="color: var(--color-secondary-dark);">Ready to Begin Your Wellness Journey?</h2>
+        <p class="section-description" style="color: var(--color-secondary); margin-bottom: var(--space-xl);">
+            Join thousands of satisfied clients who have discovered the perfect balance of relaxation and rejuvenation.
+        </p>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}" class="btn btn-secondary btn-lg">Create Account</a>
+        {% else %}
+        <a href="{% url 'book_appointment' %}" class="btn btn-secondary btn-lg">Book Your Appointment</a>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-section">
+            <h3>Serenity Spa</h3>
+            <p>Your destination for luxury spa and salon services. We are committed to providing you with the highest
+                quality treatments in a serene and welcoming environment.</p>
+        </div>
+
+        <div class="footer-section">
+            <h3>Quick Links</h3>
+            <ul class="footer-links">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'services' %}">Services</a></li>
+                <li><a href="{% url 'about' %}">About Us</a></li>
+                <li><a href="{% url 'contact' %}">Contact</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-section">
+            <h3>Contact Info</h3>
+            <p>8 Transwoji road, Elelenwo<br>
+                Port Harcourt, Rivers State</p>
+            <p>Phone: 08164559290<br>
+                Email: isaacumoh748@gmail.com</p>
+        </div>
+
+        <div class="footer-section">
+            <h3>Hours</h3>
+            <p>Monday - Friday: 9:00 AM - 8:00 PM<br>
+                Saturday: 10:00 AM - 6:00 PM<br>
+                Sunday: 11:00 AM - 5:00 PM</p>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>&copy; 2026 Serenity Spa. All rights reserved.</p>
+    </div>
+</footer>
+{% endblock %}

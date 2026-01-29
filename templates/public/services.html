@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Services - Salon & Spa{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}?v=2">
+{% endblock %}
+
+{% block body %}
+<nav class="navbar">
+    <div class="navbar-container">
+        <a href="{% url 'home' %}" class="navbar-brand">Serenity Spa</a>
+
+        <ul class="navbar-nav">
+            <li><a href="{% url 'home' %}" class="navbar-nav-link">Home</a></li>
+            <li><a href="{% url 'services' %}" class="navbar-nav-link active">Services</a></li>
+            <li><a href="{% url 'about' %}" class="navbar-nav-link">About</a></li>
+            <li><a href="{% url 'contact' %}" class="navbar-nav-link">Contact</a></li>
+        </ul>
+
+        <div class="navbar-actions">
+            {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="btn btn-primary">Dashboard</a>
+            {% else %}
+            <a href="{% url 'login' %}" class="btn btn-ghost">Login</a>
+            <a href="{% url 'register' %}" class="btn btn-primary">Book Now</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<section class="section">
+    <div class="section-header">
+        <p class="section-subtitle">Our Services</p>
+        <h1 class="section-title">Premium Treatments</h1>
+        <p class="section-description">Explore our comprehensive menu of spa and salon services</p>
+    </div>
+
+    <div class="services-grid">
+        {% for service in services %}
+        <div class="service-card">
+            <div class="service-card-image">
+                {% if "Massage" in service.name %}
+                <img src="{% static 'images/massage.png' %}" alt="{{ service.name }}">
+                {% elif "Facial" in service.name %}
+                <img src="{% static 'images/facial.png' %}" alt="{{ service.name }}">
+                {% elif "Hair" in service.name %}
+                <img src="{% static 'images/hair.png' %}" alt="{{ service.name }}">
+                {% elif "Manicure" in service.name %}
+                <img src="{% static 'images/manicure.png' %}" alt="{{ service.name }}">
+                {% elif "Pedicure" in service.name %}
+                <img src="{% static 'images/pedicure.png' %}" alt="{{ service.name }}">
+                {% elif "Aromatherapy" in service.name %}
+                <img src="{% static 'images/aromatherapy.png' %}" alt="{{ service.name }}">
+                {% elif "Body Scrub" in service.name %}
+                <img src="{% static 'images/bodyscrub.png' %}" alt="{{ service.name }}">
+                {% else %}
+                <img src="{% static 'images/spa_generic.png' %}" alt="{{ service.name }}">
+                {% endif %}
+            </div>
+            <div class="service-card-content">
+                <h3 class="service-card-title">{{ service.name }}</h3>
+                <p class="service-card-description">
+                    {% if "Massage" in service.name %}
+                    Full-body relaxation massage therapy
+                    {% elif "Facial" in service.name %}
+                    Luxury facial with organic products
+                    {% elif "Hair" in service.name %}
+                    Professional haircut and styling
+                    {% elif "Manicure" in service.name %}
+                    Luxury hand and nail care
+                    {% elif "Pedicure" in service.name %}
+                    Relaxing foot treatment and polish
+                    {% elif "Aromatherapy" in service.name %}
+                    Healing essential oil experience
+                    {% elif "Body Scrub" in service.name %}
+                    Exfoliating sea salt body treatment
+                    {% else %}
+                    Premium spa experience
+                    {% endif %}
+                </p>
+                <div class="service-card-meta">
+                    <span class="service-card-duration">⏱ {{ service.duration }} min</span>
+                    <span class="service-card-price">₦{{ service.price }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

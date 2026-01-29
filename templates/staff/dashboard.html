@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Staff Dashboard - Salon & Spa{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboards.css' %}">
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'home' %}" class="sidebar-logo">Serenity Spa</a>
+            <p class="sidebar-subtitle">Staff Portal</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'staff_dashboard' %}" class="sidebar-nav-item active">
+                <span class="sidebar-nav-icon">📅</span>
+                My Schedule
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar">
+                    {{ user.first_name.0|default:user.username.0|upper }}
+                </div>
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name">{{ user.get_full_name|default:user.username }}</span>
+                    <span class="sidebar-user-role">{{ user.get_role_display }}</span>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="btn btn-ghost" style="width: 100%; margin-top: var(--space-sm);">
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+        <header class="dashboard-header">
+            <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                <span>☰</span>
+            </button>
+            <h1 class="dashboard-header-title">My Schedule</h1>
+        </header>
+
+        <div class="dashboard-content">
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <!-- Staff Info -->
+            <div class="mb-xl">
+                <h2
+                    style="font-family: var(--font-serif); font-size: var(--font-size-3xl); margin-bottom: var(--space-xs);">
+                    Welcome, {{ user.get_full_name }}!
+                </h2>
+                <p style="color: var(--color-text-muted); font-size: var(--font-size-lg);">
+                    {{ staff_profile.specialty }} | {% if staff_profile.is_available %}Available{% else %}Not
+                    Available{% endif %}
+                </p>
+            </div>
+
+            <!-- Today's Stats -->
+            <div class="stats-grid mb-xl">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span class="stat-card-title">Today's Appointments</span>
+                        <div class="stat-card-icon">📅</div>
+                    </div>
+                    <div class="stat-card-value">{{ total_today }}</div>
+                    <div class="stat-card-label">Scheduled for today</div>
+                </div>
+            </div>
+
+            <!-- Today's Schedule -->
+            <div class="card mb-lg">
+                <div class="card-header">
+                    <h3 style="margin: 0;">Today's Schedule</h3>
+                </div>
+                <div class="card-body">
+                    {% if todays_appointments %}
+                    {% for appointment in todays_appointments %}
+                    <div class="appointment-card" id="appointment-{{ appointment.id }}">
+                        <div class="appointment-card-header">
+                            <span class="appointment-card-title">{{ appointment.service.name }}</span>
+                            <span
+                                class="badge badge-{% if appointment.status == 'confirmed' %}success{% elif appointment.status == 'pending' %}warning{% elif appointment.status == 'completed' %}info{% else %}error{% endif %}"
+                                id="status-{{ appointment.id }}">
+                                {{ appointment.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="appointment-card-meta">
+                            <span>🕒 {{ appointment.time|time:"g:i A" }}</span>
+                            <span>⏱ {{ appointment.service.duration }} min</span>
+                            <span>
+                                👤 {{ appointment.customer.get_full_name|default:appointment.customer.username }}
+                            </span>
+                        </div>
+                        {% if appointment.notes %}
+                        <div
+                            style="margin-top: var(--space-sm); padding: var(--space-sm); background-color: var(--color-background); border-radius: var(--radius-sm);">
+                            <strong>Notes:</strong> {{ appointment.notes }}
+                        </div>
+                        {% endif %}
+                        {% if appointment.status == 'confirmed' %}
+                        <div style="margin-top: var(--space-md);">
+                            <button class="btn btn-primary" style="width: 100%;"
+                                onclick="completeAppointment({{ appointment.id }})">
+                                ✓ Mark as Completed
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <h4 class="empty-state-title">No Appointments Today</h4>
+                        <p class="empty-state-text">You have no appointments scheduled for today.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Upcoming Schedule -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 style="margin: 0;">Upcoming Appointments</h3>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_appointments %}
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Service</th>
+                                    <th>Customer</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in upcoming_appointments %}
+                                <tr>
+                                    <td>{{ appointment.date|date:"M d, Y" }}</td>
+                                    <td>{{ appointment.time|time:"g:i A" }}</td>
+                                    <td style="font-weight: var(--font-weight-semibold);">{{ appointment.service.name }}
+                                    </td>
+                                    <td>{{ appointment.customer.get_full_name|default:appointment.customer.username }}
+                                    </td>
+                                    <td>
+                                        <span
+                                            class="badge badge-{% if appointment.status == 'confirmed' %}success{% elif appointment.status == 'pending' %}warning{% elif appointment.status == 'completed' %}info{% else %}error{% endif %}">
+                                            {{ appointment.get_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <h4 class="empty-state-title">No Upcoming Appointments</h4>
+                        <p class="empty-state-text">You have no upcoming appointments scheduled.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+    // Get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    // Complete appointment function
+    async function completeAppointment(appointmentId) {
+        const button = event.target;
+        button.disabled = true;
+        button.textContent = 'Processing...';
+
+        try {
+            const response = await fetch(`/bookings/appointments/${appointmentId}/complete/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Update the badge
+                const statusBadge = document.getElementById(`status-${appointmentId}`);
+                if (statusBadge) {
+                    statusBadge.className = 'badge badge-info';
+                    statusBadge.textContent = 'Completed';
+                }
+
+                // Remove the button
+                button.parentElement.remove();
+
+                // Show success toast
+                showToast('Appointment marked as completed!', 'success');
+            } else {
+                showToast(data.error || 'Failed to complete appointment', 'error');
+                button.disabled = false;
+                button.textContent = '✓ Mark as Completed';
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showToast('An error occurred. Please try again.', 'error');
+            button.disabled = false;
+            button.textContent = '✓ Mark as Completed';
+        }
+    }
+
+    // Toast notification function
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.textContent = message;
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: var(--space-md) var(--space-lg);
+            background: ${type === 'success' ? 'var(--color-success)' : type === 'error' ? 'var(--color-error)' : 'var(--color-primary)'};
+            color: white;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+        `;
+
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // Add animation styles
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(400px); opacity: 0; }
+        }
+    `;
+    document.head.appendChild(style);
+
+    // Mobile menu
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const sidebar = document.querySelector('.sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    if (mobileMenuToggle) {
+        mobileMenuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('mobile-open');
+            sidebarOverlay.classList.toggle('show');
+        });
+
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.remove('mobile-open');
+            sidebarOverlay.classList.remove('show');
+        });
+    }
+</script>
+{% endblock %}

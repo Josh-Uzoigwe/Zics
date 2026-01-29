@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Salon & Spa{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboards.css' %}?v=2">
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'home' %}" class="sidebar-logo">Serenity Spa</a>
+            <p class="sidebar-subtitle">Customer Portal</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'customer_dashboard' %}" class="sidebar-nav-item active">
+                <span class="sidebar-nav-icon">📊</span>
+                Dashboard
+            </a>
+            <a href="{% url 'book_appointment' %}" class="sidebar-nav-item">
+                <span class="sidebar-nav-icon">📅</span>
+                Book Appointment
+            </a>
+            <a href="{% url 'my_appointments' %}" class="sidebar-nav-item">
+                <span class="sidebar-nav-icon">📋</span>
+                My Appointments
+            </a>
+            <a href="{% url 'profile' %}" class="sidebar-nav-item">
+                <span class="sidebar-nav-icon">👤</span>
+                Profile
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar">
+                    {{ user.first_name.0|default:user.username.0|upper }}
+                </div>
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name">{{ user.get_full_name|default:user.username }}</span>
+                    <span class="sidebar-user-role">{{ user.get_role_display }}</span>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="btn btn-ghost" style="width: 100%; margin-top: var(--space-sm);">
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+        <header class="dashboard-header">
+            <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                <span>☰</span>
+            </button>
+            <h1 class="dashboard-header-title">Dashboard</h1>
+            <div class="dashboard-header-actions">
+                <a href="{% url 'book_appointment' %}" class="btn btn-primary">Book Appointment</a>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <!-- Welcome Message -->
+            <div class="mb-xl">
+                <h2
+                    style="font-family: var(--font-serif); font-size: var(--font-size-3xl); margin-bottom: var(--space-xs);">
+                    Welcome back, {{ user.first_name|default:user.username }}!
+                </h2>
+                <p style="color: var(--color-text-muted); font-size: var(--font-size-lg);">
+                    Here's an overview of your appointments
+                </p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span class="stat-card-title">Total Bookings</span>
+                        <div class="stat-card-icon">📊</div>
+                    </div>
+                    <div class="stat-card-value">{{ total_appointments }}</div>
+                    <div class="stat-card-label">All time appointments</div>
+                </div>
+
+                <div class="stat-card" style="border-left-color: var(--color-success);">
+                    <div class="stat-card-header">
+                        <span class="stat-card-title">Upcoming</span>
+                        <div class="stat-card-icon" style="background-color: #E8F5E8; color: var(--color-success);">📅
+                        </div>
+                    </div>
+                    <div class="stat-card-value">{{ upcoming_appointments }}</div>
+                    <div class="stat-card-label">Confirmed appointments</div>
+                </div>
+
+                <div class="stat-card" style="border-left-color: var(--color-info);">
+                    <div class="stat-card-header">
+                        <span class="stat-card-title">Next Appointment</span>
+                        <div class="stat-card-icon" style="background-color: #E8F0F5; color: var(--color-info);">🕒
+                        </div>
+                    </div>
+                    {% if next_appointment %}
+                    <div class="stat-card-value" style="font-size: var(--font-size-xl);">
+                        {{ next_appointment.date|date:"M d" }}
+                    </div>
+                    <div class="stat-card-label">{{ next_appointment.time|time:"g:i A" }} - {{
+                        next_appointment.service.name }}</div>
+                    {% else %}
+                    <div class="stat-card-value" style="font-size: var(--font-size-xl);">-</div>
+                    <div class="stat-card-label">No upcoming appointments</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="mb-lg">
+                <h3 style="font-size: var(--font-size-xl); margin-bottom: var(--space-md);">Quick Actions</h3>
+                <div class="quick-actions">
+                    <a href="{% url 'book_appointment' %}" class="btn btn-primary">
+                        <span>📅</span> Book New Appointment
+                    </a>
+                    <a href="{% url 'my_appointments' %}" class="btn btn-outline">
+                        <span>📋</span> View All Appointments
+                    </a>
+                    <a href="{% url 'services' %}" class="btn btn-outline">
+                        <span>✨</span> Browse Services
+                    </a>
+                </div>
+            </div>
+
+            <!-- Recent Appointments -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 style="font-size: var(--font-size-xl); margin: 0;">Recent Appointments</h3>
+                </div>
+                <div class="card-body">
+                    {% if appointments %}
+                    {% for appointment in appointments %}
+                    <div class="appointment-card">
+                        <div class="appointment-card-header">
+                            <span class="appointment-card-title">{{ appointment.service.name }}</span>
+                            <span
+                                class="badge badge-{% if appointment.status == 'confirmed' %}success{% elif appointment.status == 'pending' %}warning{% elif appointment.status == 'completed' %}info{% else %}error{% endif %}">
+                                {{ appointment.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="appointment-card-meta">
+                            <span>📅 {{ appointment.date|date:"F d, Y" }}</span>
+                            <span>🕒 {{ appointment.time|time:"g:i A" }}</span>
+                            <span>👤 {{ appointment.staff.user.get_full_name }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <div style="text-align: center; margin-top: var(--space-md);">
+                        <a href="{% url 'my_appointments' %}" class="btn btn-outline">View All Appointments</a>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <h4 class="empty-state-title">No Appointments Yet</h4>
+                        <p class="empty-state-text">You haven't booked any appointments. Start your wellness journey
+                            today!</p>
+                        <a href="{% url 'book_appointment' %}" class="btn btn-primary">Book Your First Appointment</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+    // Mobile menu toggle
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const sidebar = document.querySelector('.sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    if (mobileMenuToggle) {
+        mobileMenuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('mobile-open');
+            sidebarOverlay.classList.toggle('show');
+        });
+
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.remove('mobile-open');
+            sidebarOverlay.classList.remove('show');
+        });
+    }
+</script>
+{% endblock %}
